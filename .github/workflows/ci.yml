@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - '**/*.md'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build ADSupport on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-22.04
+          - ubuntu-22.04-arm
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+          - windows-2022
+          - windows-2025
+
+    steps:
+      - name: Checkout ADSupport
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # EPICS Base, make and perl come from pixi; compilers come from the runner.
+      - name: Set up pixi environment
+        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
+        with:
+          pixi-version: v0.83.0
+          cache: true
+          locked: true
+
+      # MSVC is preinstalled on the Windows runners, but cl.exe/link.exe and the
+      # INCLUDE/LIB paths are only available after running vcvarsall.
+      - name: Set up MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: x64
+
+      # Default step shell (bash on Linux, pwsh on Windows). Don't force bash on
+      # Windows: Git-for-Windows' link.exe would shadow MSVC's.
+      - name: Build ADSupport
+        run: pixi run build
+
+      - name: List built libraries
+        if: always()
+        shell: bash
+        run: ls -R lib bin 2>/dev/null || true

@@ -21,3 +21,6 @@ external/
 ci/coverage.info
 ci/html/
 
+# pixi environments
+.pixi/*
+!.pixi/config.toml
