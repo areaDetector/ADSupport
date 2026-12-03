@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - '**/*.md'
+  pull_request:
+  workflow_dispatch:
+
+env:
+  EPICS_BASE_VERSION: R7.0.11
+
+jobs:
+  build:
+    name: Build ADSupport on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # windows-11-arm is omitted because EPICS Base has no windows-arm64 target.
+        os:
+          - ubuntu-latest
+          - ubuntu-22.04
+          - ubuntu-22.04-arm
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+          - ubuntu-26.04
+          - ubuntu-26.04-arm
+          - windows-2022
+          - windows-2025
+
+    steps:
+      - name: Checkout ADSupport
+        uses: actions/checkout@v4
+        with:
+          path: ADSupport
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential perl libreadline-dev
+
+      - name: Install make (Windows)
+        if: runner.os == 'Windows'
+        run: choco install make --no-progress -y
+
+      - name: Set up MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Cache EPICS Base
+        id: cache-base
+        uses: actions/cache@v4
+        with:
+          path: epics-base
+          key: epics-base-${{ env.EPICS_BASE_VERSION }}-${{ matrix.os }}-v2
+
+      - name: Checkout EPICS Base
+        if: steps.cache-base.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: epics-base/epics-base
+          ref: ${{ env.EPICS_BASE_VERSION }}
+          path: epics-base
+          submodules: recursive
+
+      - name: Build EPICS Base (Linux)
+        if: runner.os == 'Linux' && steps.cache-base.outputs.cache-hit != 'true'
+        working-directory: epics-base
+        run: make -j"$(nproc)"
+
+      # pwsh is used for MSVC builds so Git-for-Windows' link.exe does not shadow MSVC's.
+      - name: Build EPICS Base (Windows)
+        if: runner.os == 'Windows' && steps.cache-base.outputs.cache-hit != 'true'
+        working-directory: epics-base
+        shell: pwsh
+        run: make -j"$env:NUMBER_OF_PROCESSORS"
+
+      - name: Configure ADSupport
+        shell: bash
+        run: |
+          base_dir="$(cd epics-base && (pwd -W 2>/dev/null || pwd))"
+
+          cat > ADSupport/configure/RELEASE.local <<EOF
+          EPICS_BASE=${base_dir}
+          EOF
+
+          cat > ADSupport/configure/CONFIG_SITE.local <<'EOF'
+          WITH_BITSHUFFLE=YES
+          BITSHUFFLE_EXTERNAL=NO
+          WITH_BLOSC=YES
+          BLOSC_EXTERNAL=NO
+          WITH_GRAPHICSMAGICK=YES
+          GRAPHICSMAGICK_EXTERNAL=NO
+          WITH_HDF5=YES
+          HDF5_EXTERNAL=NO
+          HDF5_STATIC_BUILD=$(STATIC_BUILD)
+          WITH_JPEG=YES
+          JPEG_EXTERNAL=NO
+          WITH_NETCDF=YES
+          NETCDF_EXTERNAL=NO
+          WITH_NEXUS=YES
+          NEXUS_EXTERNAL=NO
+          WITH_SZIP=YES
+          SZIP_EXTERNAL=NO
+          WITH_TIFF=YES
+          TIFF_EXTERNAL=NO
+          XML2_EXTERNAL=NO
+          WITH_ZLIB=YES
+          ZLIB_EXTERNAL=NO
+
+          # GCC 15 defaults to C23, which rejects the K&R-style function
+          # definitions in bundled sources (e.g. szip).
+          USR_CFLAGS_Linux += -std=gnu17
+          EOF
+
+          echo "--- RELEASE.local"; cat ADSupport/configure/RELEASE.local
+          echo "--- CONFIG_SITE.local"; cat ADSupport/configure/CONFIG_SITE.local
+
+      - name: Build ADSupport (Linux)
+        if: runner.os == 'Linux'
+        working-directory: ADSupport
+        run: make -j"$(nproc)"
+
+      - name: Build ADSupport (Windows)
+        if: runner.os == 'Windows'
+        working-directory: ADSupport
+        shell: pwsh
+        run: make -j"$env:NUMBER_OF_PROCESSORS"
+
+      - name: List built libraries
+        shell: bash
+        run: ls -R ADSupport/lib ADSupport/bin 2>/dev/null || true
