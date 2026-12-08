@@ -9,10 +9,9 @@ ifeq ($(WITH_HDF5),YES)
   ifeq ($(HDF5_EXTERNAL),NO)
 
     LIBRARY_IOC = hdf5
-    PROD_IOC    = H5detect
 
     USR_CFLAGS += -D NDEBUG
-    USR_CFLAGS_Linux += -std=c99
+    USR_CFLAGS += -std=c11
     ifeq ($(SHARED_LIBRARIES), YES)
       USR_CFLAGS_WIN32 += -D H5_BUILT_AS_DYNAMIC_LIB 
       USR_CFLAGS_WIN32 += -D hdf5_shared_EXPORTS
@@ -24,60 +23,76 @@ ifeq ($(WITH_HDF5),YES)
       endif
     endif
 
-    INC += H5ACpublic.h
+    # Public headers defined by *_PUBLIC_HDRS in CMakeLists.txt
+    INC += hdf5.h
     INC += H5api_adpt.h
+    INC += H5public.h
     INC += H5Apublic.h
-    INC += H5B2public.h
-    INC += H5Bpublic.h
+    INC += H5ACpublic.h
     INC += H5Cpublic.h
     INC += H5Dpublic.h
     INC += H5Epubgen.h
     INC += H5Epublic.h
+    INC += H5ESdevelop.h
+    INC += H5ESpublic.h
+    INC += H5Fpublic.h
     INC += H5FDcore.h
+    INC += H5FDdevelop.h
     INC += H5FDdirect.h
     INC += H5FDfamily.h
+    INC += H5FDhdfs.h
     INC += H5FDlog.h
+    INC += H5FDmirror.h
     INC += H5FDmpi.h
     INC += H5FDmpio.h
     INC += H5FDmulti.h
+    INC += H5FDonion.h
     INC += H5FDpublic.h
+    INC += H5FDros3.h
     INC += H5FDsec2.h
+    INC += H5FDsplitter.h
     INC += H5FDstdio.h
     INC += H5FDwindows.h
-    INC += H5FSpublic.h
-    INC += H5Fpublic.h
+    # Subfiling VFD headers (subdirectory in HDF5 2.x sources)
+    INC += H5FDioc.h
+    INC += H5FDsubfiling.h
     INC += H5Gpublic.h
-    INC += H5HFpublic.h
-    INC += H5HGpublic.h
-    INC += H5HLpublic.h
+    INC += H5Idevelop.h
     INC += H5Ipublic.h
+    INC += H5Ldevelop.h
     INC += H5Lpublic.h
+    INC += H5Mpublic.h
     INC += H5MMpublic.h
     INC += H5Opublic.h
-    INC += H5overflow.h
+    INC += H5Ppublic.h
     INC += H5PLextern.h
     INC += H5PLpublic.h
-    INC += H5Ppublic.h
-    INC += H5public.h
     INC += H5Rpublic.h
     INC += H5Spublic.h
+    INC += H5Tdevelop.h
     INC += H5Tpublic.h
-    INC += H5version.h
+    INC += H5TSdevelop.h
+    INC += H5TSpublic.h
+    INC += H5VLconnector.h
+    INC += H5VLconnector_passthru.h
+    INC += H5VLnative.h
+    INC += H5VLpassthru.h
+    INC += H5VLpublic.h
+    INC += H5Zdevelop.h
     INC += H5Zpublic.h
-    INC += hdf5.h
+
+    INC += H5version.h
     INC += H5pubconf.h
     INC += blosc_filter.h
     INC += lz4_h5filter.h
     INC += bshuf_h5filter.h
     INC += jpeg_h5filter.h
-    INC_Linux +=  H5pubconf_32.h
-    INC_Linux +=  H5pubconf_64.h
 
-    INC_vxWorks += H5vxWorks.h 
 
     LIB_SRCS += H5.c
     LIB_SRCS += H5checksum.c
     LIB_SRCS += H5dbg.c
+    LIB_SRCS += H5mpi.c
     LIB_SRCS += H5system.c
     LIB_SRCS += H5timer.c
     LIB_SRCS += H5trace.c
@@ -88,8 +103,8 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Aint.c
     LIB_SRCS += H5Atest.c
     LIB_SRCS += H5AC.c
-    LIB_SRCS += H5AClog.c
     LIB_SRCS += H5ACdbg.c
+    LIB_SRCS += H5ACmpio.c
     LIB_SRCS += H5ACproxy_entry.c
     LIB_SRCS += H5B.c
     LIB_SRCS += H5Bcache.c
@@ -105,14 +120,19 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5B2test.c
     LIB_SRCS += H5C.c
     LIB_SRCS += H5Cdbg.c
+    LIB_SRCS += H5Centry.c
     LIB_SRCS += H5Cepoch.c
     LIB_SRCS += H5Cimage.c
+    LIB_SRCS += H5Cint.c
     LIB_SRCS += H5Clog.c
+    LIB_SRCS += H5Clog_json.c
+    LIB_SRCS += H5Clog_trace.c
+    LIB_SRCS += H5Cmpio.c
     LIB_SRCS += H5Cprefetched.c
     LIB_SRCS += H5Cquery.c
     LIB_SRCS += H5Ctag.c
     LIB_SRCS += H5Ctest.c
-    LIB_SRCS += H5CS.c
+    LIB_SRCS += H5CX.c
     LIB_SRCS += H5D.c
     LIB_SRCS += H5Dbtree.c
     LIB_SRCS += H5Dbtree2.c
@@ -128,6 +148,7 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Dint.c
     LIB_SRCS += H5Dio.c
     LIB_SRCS += H5Dlayout.c
+    LIB_SRCS += H5Dmpio.c
     LIB_SRCS += H5Dnone.c
     LIB_SRCS += H5Doh.c
     LIB_SRCS += H5Dscatgath.c
@@ -149,6 +170,10 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5EAsblock.c
     LIB_SRCS += H5EAstat.c
     LIB_SRCS += H5EAtest.c
+    LIB_SRCS += H5ES.c
+    LIB_SRCS += H5ESevent.c
+    LIB_SRCS += H5ESint.c
+    LIB_SRCS += H5ESlist.c
     LIB_SRCS += H5F.c
     LIB_SRCS += H5Faccum.c
     LIB_SRCS += H5Fcwfs.c
@@ -159,6 +184,7 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Fint.c
     LIB_SRCS += H5Fio.c
     LIB_SRCS += H5Fmount.c
+    LIB_SRCS += H5Fmpi.c
     LIB_SRCS += H5Fquery.c
     LIB_SRCS += H5Fsfile.c
     LIB_SRCS += H5Fspace.c
@@ -168,22 +194,37 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5FA.c
     LIB_SRCS += H5FAcache.c
     LIB_SRCS += H5FAdbg.c
-    LIB_SRCS += H5FAdblock.c
     LIB_SRCS += H5FAdblkpage.c
+    LIB_SRCS += H5FAdblock.c
     LIB_SRCS += H5FAhdr.c
     LIB_SRCS += H5FAint.c
     LIB_SRCS += H5FAstat.c
     LIB_SRCS += H5FAtest.c
     LIB_SRCS += H5FD.c
     LIB_SRCS += H5FDcore.c
+    LIB_SRCS += H5FDdirect.c
     LIB_SRCS += H5FDfamily.c
+    LIB_SRCS += H5FDhdfs.c
     LIB_SRCS += H5FDint.c
     LIB_SRCS += H5FDlog.c
+    LIB_SRCS += H5FDmirror.c
+    LIB_SRCS += H5FDmpi.c
+    LIB_SRCS += H5FDmpio.c
     LIB_SRCS += H5FDmulti.c
+    LIB_SRCS += H5FDmulti_int.c
+    LIB_SRCS += H5FDonion.c
+    LIB_SRCS += H5FDonion_header.c
+    LIB_SRCS += H5FDonion_history.c
+    LIB_SRCS += H5FDonion_index.c
+    LIB_SRCS += H5FDros3.c
+    LIB_SRCS += H5FDros3_s3comms.c
     LIB_SRCS += H5FDsec2.c
     LIB_SRCS += H5FDspace.c
+    LIB_SRCS += H5FDsplitter.c
     LIB_SRCS += H5FDstdio.c
+    LIB_SRCS += H5FDstdio_int.c
     LIB_SRCS += H5FDtest.c
+    LIB_SRCS += H5FDwindows.c
     LIB_SRCS += H5FL.c
     LIB_SRCS += H5FO.c
     LIB_SRCS += H5FS.c
@@ -234,21 +275,24 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5HL.c
     LIB_SRCS += H5HLcache.c
     LIB_SRCS += H5HLdbg.c
+    LIB_SRCS += H5HLdblk.c
     LIB_SRCS += H5HLint.c
     LIB_SRCS += H5HLprfx.c
-    LIB_SRCS += H5HLdblk.c
-    LIB_SRCS += H5HP.c
     LIB_SRCS += H5I.c
+    LIB_SRCS += H5Idbg.c
+    LIB_SRCS += H5Ideprec.c
+    LIB_SRCS += H5Iint.c
     LIB_SRCS += H5Itest.c
     LIB_SRCS += H5L.c
+    LIB_SRCS += H5Ldeprec.c
     LIB_SRCS += H5Lexternal.c
+    LIB_SRCS += H5Lint.c
+    LIB_SRCS += H5M.c
     LIB_SRCS += H5MF.c
     LIB_SRCS += H5MFaggr.c
     LIB_SRCS += H5MFdbg.c
     LIB_SRCS += H5MFsection.c
     LIB_SRCS += H5MM.c
-    LIB_SRCS += H5MP.c
-    LIB_SRCS += H5MPtest.c
     LIB_SRCS += H5O.c
     LIB_SRCS += H5Oainfo.c
     LIB_SRCS += H5Oalloc.c
@@ -261,7 +305,10 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Ochunk.c
     LIB_SRCS += H5Ocont.c
     LIB_SRCS += H5Ocopy.c
+    LIB_SRCS += H5Ocopy_ref.c
     LIB_SRCS += H5Odbg.c
+    LIB_SRCS += H5Odeleted.c
+    LIB_SRCS += H5Odeprec.c
     LIB_SRCS += H5Odrvinfo.c
     LIB_SRCS += H5Odtype.c
     LIB_SRCS += H5Oefl.c
@@ -269,6 +316,7 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Oflush.c
     LIB_SRCS += H5Ofsinfo.c
     LIB_SRCS += H5Oginfo.c
+    LIB_SRCS += H5Oint.c
     LIB_SRCS += H5Olayout.c
     LIB_SRCS += H5Olinfo.c
     LIB_SRCS += H5Olink.c
@@ -298,20 +346,29 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Pint.c
     LIB_SRCS += H5Plapl.c
     LIB_SRCS += H5Plcpl.c
+    LIB_SRCS += H5Pmapl.c
+    LIB_SRCS += H5Pmcpl.c
     LIB_SRCS += H5Pocpl.c
     LIB_SRCS += H5Pocpypl.c
     LIB_SRCS += H5Pstrcpl.c
     LIB_SRCS += H5Ptest.c
     LIB_SRCS += H5PB.c
     LIB_SRCS += H5PL.c
+    LIB_SRCS += H5PLint.c
+    LIB_SRCS += H5PLpath.c
+    LIB_SRCS += H5PLplugin_cache.c
+    LIB_SRCS += H5PLsig.c
     LIB_SRCS += H5R.c
     LIB_SRCS += H5Rdeprec.c
-    LIB_SRCS += H5UC.c
+    LIB_SRCS += H5Rint.c
     LIB_SRCS += H5RS.c
+    LIB_SRCS += H5RT.c
     LIB_SRCS += H5S.c
     LIB_SRCS += H5Sall.c
     LIB_SRCS += H5Sdbg.c
+    LIB_SRCS += H5Sdeprec.c
     LIB_SRCS += H5Shyper.c
+    LIB_SRCS += H5Smpio.c
     LIB_SRCS += H5Snone.c
     LIB_SRCS += H5Spoint.c
     LIB_SRCS += H5Sselect.c
@@ -322,13 +379,23 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5SMcache.c
     LIB_SRCS += H5SMmessage.c
     LIB_SRCS += H5SMtest.c
-    LIB_SRCS += H5ST.c
     LIB_SRCS += H5T.c
     LIB_SRCS += H5Tarray.c
     LIB_SRCS += H5Tbit.c
     LIB_SRCS += H5Tcommit.c
+    LIB_SRCS += H5Tcomplex.c
     LIB_SRCS += H5Tcompound.c
     LIB_SRCS += H5Tconv.c
+    LIB_SRCS += H5Tconv_array.c
+    LIB_SRCS += H5Tconv_bitfield.c
+    LIB_SRCS += H5Tconv_complex.c
+    LIB_SRCS += H5Tconv_compound.c
+    LIB_SRCS += H5Tconv_enum.c
+    LIB_SRCS += H5Tconv_float.c
+    LIB_SRCS += H5Tconv_integer.c
+    LIB_SRCS += H5Tconv_reference.c
+    LIB_SRCS += H5Tconv_string.c
+    LIB_SRCS += H5Tconv_vlen.c
     LIB_SRCS += H5Tcset.c
     LIB_SRCS += H5Tdbg.c
     LIB_SRCS += H5Tdeprec.c
@@ -336,6 +403,7 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Tfields.c
     LIB_SRCS += H5Tfixed.c
     LIB_SRCS += H5Tfloat.c
+    LIB_SRCS += H5Tinit_float.c
     LIB_SRCS += H5Tnative.c
     LIB_SRCS += H5Toffset.c
     LIB_SRCS += H5Toh.c
@@ -343,10 +411,46 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Torder.c
     LIB_SRCS += H5Tpad.c
     LIB_SRCS += H5Tprecis.c
+    LIB_SRCS += H5Tref.c
     LIB_SRCS += H5Tstrpad.c
     LIB_SRCS += H5Tvisit.c
     LIB_SRCS += H5Tvlen.c
     LIB_SRCS += H5TS.c
+    LIB_SRCS += H5TSatomic.c
+    LIB_SRCS += H5TSbarrier.c
+    LIB_SRCS += H5TSc11.c
+    LIB_SRCS += H5TScond.c
+    LIB_SRCS += H5TSint.c
+    LIB_SRCS += H5TSkey.c
+    LIB_SRCS += H5TSmutex.c
+    LIB_SRCS += H5TSonce.c
+    LIB_SRCS += H5TSpool.c
+    LIB_SRCS += H5TSpthread.c
+    LIB_SRCS += H5TSrec_rwlock.c
+    LIB_SRCS += H5TSrwlock.c
+    LIB_SRCS += H5TSsemaphore.c
+    LIB_SRCS += H5TSthread.c
+    LIB_SRCS += H5TSwin.c
+    LIB_SRCS += H5UC.c
+    LIB_SRCS += H5VL.c
+    LIB_SRCS += H5VLcallback.c
+    LIB_SRCS += H5VLdyn_ops.c
+    LIB_SRCS += H5VLint.c
+    LIB_SRCS += H5VLnative.c
+    LIB_SRCS += H5VLnative_attr.c
+    LIB_SRCS += H5VLnative_blob.c
+    LIB_SRCS += H5VLnative_dataset.c
+    LIB_SRCS += H5VLnative_datatype.c
+    LIB_SRCS += H5VLnative_file.c
+    LIB_SRCS += H5VLnative_group.c
+    LIB_SRCS += H5VLnative_link.c
+    LIB_SRCS += H5VLnative_introspect.c
+    LIB_SRCS += H5VLnative_object.c
+    LIB_SRCS += H5VLnative_token.c
+    LIB_SRCS += H5VLpassthru.c
+    LIB_SRCS += H5VLpassthru_int.c
+    LIB_SRCS += H5VLquery.c
+    LIB_SRCS += H5VLtest.c
     LIB_SRCS += H5VM.c
     LIB_SRCS += H5WB.c
     LIB_SRCS += H5Z.c
@@ -358,14 +462,9 @@ ifeq ($(WITH_HDF5),YES)
     LIB_SRCS += H5Zszip.c
     LIB_SRCS += H5Ztrans.c
 
-    # H5Tinit.c is architecture specific
-    LIB_SRCS += H5Tinit.c
-
-    LIB_SRCS_vxWorks += H5vxWorks.c
-
     # This file allows printing how the library was configured.
     # It is not yet correct for each system.
-    LIB_SRCS += H5lib_settings.c
+    LIB_SRCS += H5build_settings.c
 
     ifeq ($(SZIP_EXTERNAL),YES)
       ifdef SZIP_INCLUDE
@@ -454,9 +553,6 @@ ifeq ($(WITH_HDF5),YES)
     endif
 
     LIB_SYS_LIBS_WIN32 += ws2_32
-
-    H5detect_SRCS += H5detect.c
-    PROD_SYS_LIBS_WIN32 += ws2_32
 
   endif # ($(HDF5_EXTERNAL),NO)
 endif # ($(WITH_HDF5),YES)

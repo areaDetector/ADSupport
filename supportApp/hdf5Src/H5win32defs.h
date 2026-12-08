@@ -1,153 +1,125 @@
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * Copyright by The HDF Group.                                               *
- * Copyright by the Board of Trustees of the University of Illinois.         *
  * All rights reserved.                                                      *
  *                                                                           *
  * This file is part of HDF5.  The full HDF5 copyright notice, including     *
  * terms governing use, modification, and redistribution, is contained in    *
- * the COPYING file, which can be found at the root of the source code       *
- * distribution tree, or in https://support.hdfgroup.org/ftp/HDF5/releases.  *
+ * the LICENSE file, which can be found at the root of the source code       *
+ * distribution tree, or in https://www.hdfgroup.org/licenses.               *
  * If you do not have access to either file, you may request a copy from     *
  * help@hdfgroup.org.                                                        *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-/* Programmer:  Scott Wegner
- *              June 3, 2008
+/* Purpose: This file deals with Windows compatibility. MSVC is largely C99
+ *          compliant now, but we still need work-arounds for some POSIX
+ *          things and MinGW.
  *
- * Purpose: This file is used to map HDF macros to Windows functions.  This
- *          should get included H5private mappings, so as to override them.
- *          Any macro not mapped here, however, will receive a similar mapping
- *          inside H5private.h
- *
+ *          This file must be included before the H5private.h HD mappings, so
+ *          the definitions here will supersede them.
  */
 
-/*
- * _MSC_VER = 1900 VS2015
- * _MSC_VER = 1800 VS2013
- * _MSC_VER = 1700 VS2012
- */
 #ifdef H5_HAVE_WIN32_API
 
-typedef struct _stati64     h5_stat_t;
-typedef __int64             h5_stat_size_t;
-
-#define HDaccess(F,M)       _access(F,M)
-#define HDchdir(S)          _chdir(S)
-#define HDclose(F)          _close(F)
-#define HDdup(F)            _dup(F)
-#define HDfdopen(N,S)       _fdopen(N,S)
-#define HDfileno(F)         _fileno(F)
-#define HDfstat(F,B)        _fstati64(F,B)
-#define HDisatty(F)         _isatty(F)
-#define HDgetcwd(S,Z)       _getcwd(S,Z)
-#define HDgetdcwd(D,S,Z)    _getdcwd(D,S,Z)
-#define HDgetdrive()        _getdrive()
-#define HDlseek(F,O,W)      _lseeki64(F,O,W)
-#define HDlstat(S,B)        _lstati64(S,B)
-#define HDmkdir(S,M)        _mkdir(S)
-#define HDnanosleep(N, O)   Wnanosleep(N, O)
-#define HDoff_t             __int64
-/* _O_BINARY must be set in Windows to avoid CR-LF <-> LF EOL
- * transformations when performing I/O.
+/* Win32 platform-independent definition for struct stat. For POSIX, see
+ * H5private.h.
  */
-#define HDopen(S,F,M)       _open(S,F|_O_BINARY,M)
-#define HDread(F,M,Z)       _read(F,M,Z)
-#define HDrmdir(S)          _rmdir(S)
-#define HDsetvbuf(F,S,M,Z)  setvbuf(F,S,M,(Z>1?Z:2))
-#define HDsleep(S)          Sleep(S*1000)
-#define HDstat(S,B)         _stati64(S,B)
-#define HDstrcasecmp(A,B)   _stricmp(A,B)
-#define HDstrdup(S)         _strdup(S)
-#define HDtzset()           _tzset()
-#define HDunlink(S)         _unlink(S)
-#define HDwrite(F,M,Z)      _write(F,M,Z)
+typedef struct _stati64 h5_stat_t;
 
 #ifdef H5_HAVE_VISUAL_STUDIO
-
-#if (_MSC_VER < 1800)
-  #ifndef H5_HAVE_STRTOLL
-    #define HDstrtoll(S,R,N)    _strtoi64(S,R,N)
-  #endif /* H5_HAVE_STRTOLL */
-  #ifndef H5_HAVE_STRTOULL
-    #define HDstrtoull(S,R,N)   _strtoui64(S,R,N)
-  #endif /* H5_HAVE_STRTOULL */
-#endif /* MSC_VER < 1800 */
-
-/*
- * The (void*) cast just avoids a compiler warning in H5_HAVE_VISUAL_STUDIO
- */
-#define HDmemset(X,C,Z)     memset((void*)(X),C,Z)
-
 struct timezone {
     int tz_minuteswest;
     int tz_dsttime;
 };
+#endif
 
-/* time.h before VS2015 does not include timespec */
-#if (_MSC_VER < 1900)
-struct timespec
+#define HDcreat(S, M)        Wopen(S, O_CREAT | O_TRUNC | O_RDWR, M)
+#define HDflock(F, L)        Wflock(F, L)
+#define HDfstat(F, B)        _fstati64(F, B)
+#define HDftell(F)           _ftelli64(F)
+#define HDgetdcwd(D, S, Z)   _getdcwd(D, S, Z)
+#define HDgetdrive()         _getdrive()
+#define HDgettimeofday(V, Z) Wgettimeofday(V, Z)
+#define HDlseek(F, O, W)     _lseeki64(F, O, W)
+#define HDlstat(S, B)        _lstati64(S, B)
+#define HDmkdir(S, M)        _mkdir(S)
+
+/* Windows has a variant of qsort_r with a different signature */
+#define HDqsort_r(B, N, S, C, A) HDqsort_context(B, N, S, C, A)
+
+/* We only support the standards conformant preprocessor */
+#define HDopen(S, F, ...) Wopen(S, F, ##__VA_ARGS__)
+
+#define HDremove(S)           Wremove(S)
+#define HDsetenv(N, V, O)     Wsetenv(N, V, O)
+#define HDsetvbuf(F, S, M, Z) setvbuf(F, S, M, (Z > 1 ? Z : 2))
+#define HDsleep(S)            Sleep(S * 1000)
+#define HDstat(S, B)          _stati64(S, B)
+#define HDstrcasecmp(A, B)    _stricmp(A, B)
+#define HDstrcasestr(A, B)    Wstrcasestr_wrap(A, B)
+#define HDstrndup(S, N)       H5_strndup(S, N)
+#define HDstrtok_r(X, Y, Z)   strtok_s(X, Y, Z)
+#define HDunsetenv(N)         Wsetenv(N, "", 1)
+
+/* Windows localtime_s/gmtime_s have reversed parameter order and return
+ * errno_t instead of struct tm*.  Inline wrappers adapt the POSIX signature.
+ *
+ * The #define macros are required because H5private.h uses #ifndef HDgmtime_r
+ * to decide whether to define its own passthrough macro.  Without these
+ * #defines the inline functions alone would not prevent that fallback, and
+ * the POSIX gmtime_r/localtime_r (which MSVC does not provide) would be
+ * referenced, causing LNK2019 unresolved-external errors on Windows. */
+static __inline struct tm *
+H5_gmtime_r(const time_t *timep, struct tm *result)
 {
-    time_t tv_sec;  /* Seconds - >= 0 */
-    long   tv_nsec; /* Nanoseconds - [0, 999999999] */
-};
-#endif /* MSC_VER < 1900 */
+    return gmtime_s(result, timep) == 0 ? result : NULL;
+}
+#define HDgmtime_r(T, R) H5_gmtime_r(T, R)
 
-/* The round functions do not exist in VS2012 and earlier */
-#if (_MSC_VER <= 1700)
-#define HDllround(V)        Wllround(V)
-#define HDllroundf(V)       Wllroundf(V)
-#define HDlround(V)         Wlround(V)
-#define HDlroundf(V)        Wlroundf(V)
-#define HDround(V)          Wround(V)
-#define HDroundf(V)         Wroundf(V)
-#endif /* MSC_VER < 1700 */
+static __inline struct tm *
+H5_localtime_r(const time_t *timep, struct tm *result)
+{
+    return localtime_s(result, timep) == 0 ? result : NULL;
+}
+#define HDlocaltime_r(T, R) H5_localtime_r(T, R)
 
-#endif /* H5_HAVE_VISUAL_STUDIO */
+#ifndef H5_HAVE_MINGW
+#define HDftruncate(F, L) _chsize_s(F, L)
+#define HDfseek(F, O, W)  _fseeki64(F, O, W)
+#endif
 
+#if defined(H5_HAVE_COMPLEX_NUMBERS) && !defined(H5_HAVE_C99_COMPLEX_NUMBERS)
+/*
+ * MSVC uses its own types for complex numbers that are separate from the
+ * C99 standard types, so we must use a typedef. These types are structure
+ * types, so we also need some wrapper functions for interacting with them,
+ * as the arithmetic operators can't be used on them. These types also may
+ * not be used for casts (other than pointer casts) anywhere in the library
+ * that will be compiled by MSVC, as casts can't be made between structure
+ * types and other types and MSVC will fail to compile.
+ */
+typedef _Fcomplex H5_float_complex;
+typedef _Dcomplex H5_double_complex;
+typedef _Lcomplex H5_ldouble_complex;
+#define H5_CMPLXF _FCbuild
+#define H5_CMPLX  _Cbuild
+#define H5_CMPLXL _LCbuild
+#endif
 
 #ifdef __cplusplus
 extern "C" {
-#endif /* __cplusplus */
-    H5_DLL int Wgettimeofday(struct timeval *tv, struct timezone *tz);
-    H5_DLL int Wsetenv(const char *name, const char *value, int overwrite);
-    H5_DLL int Wflock(int fd, int operation);
-    H5_DLL char* Wgetlogin(void);
-    H5_DLL int c99_snprintf(char* str, size_t size, const char* format, ...);
-    H5_DLL int c99_vsnprintf(char* str, size_t size, const char* format, va_list ap);
-    H5_DLL int Wnanosleep(const struct timespec *req, struct timespec *rem);
-
-    /* Round functions only needed for VS2012 and earlier.
-     * They are always built to ensure they don't go stale and
-     * can be deleted (along with their #defines, above) when we
-     * drop VS2012 support.
-     */
-    H5_DLL long long Wllround(double arg);
-    H5_DLL long long Wllroundf(float arg);
-    H5_DLL long Wlround(double arg);
-    H5_DLL long Wlroundf(float arg);
-    H5_DLL double Wround(double arg);
-    H5_DLL float Wroundf(float arg);
+#endif
+H5_DLL int    Wgettimeofday(struct timeval *tv, struct timezone *tz);
+H5_DLL int    Wsetenv(const char *name, const char *value, int overwrite);
+H5_DLL int    Wflock(int fd, int operation);
+H5_DLL herr_t H5_expand_windows_env_vars(char **env_var);
+H5_DLL herr_t H5_get_utf16_str(const char *s, wchar_t **wstring, uint32_t *win_error);
+H5_DLL int    Wopen(const char *path, int oflag, ...);
+H5_DLL int    Wremove(const char *path);
+H5_DLL int    H5_get_win32_times(H5_timevals_t *tvs);
+H5_DLL char  *H5_strndup(const char *s, size_t n);
+H5_DLL char  *Wstrcasestr_wrap(const char *haystack, const char *needle);
 #ifdef __cplusplus
 }
-#endif /* __cplusplus */
-
-#define HDgettimeofday(V,Z) Wgettimeofday(V,Z)
-#define HDsetenv(N,V,O)     Wsetenv(N,V,O)
-#define HDflock(F,L)        Wflock(F,L)
-#define HDgetlogin()        Wgetlogin()
-#define HDsnprintf          c99_snprintf /*varargs*/
-#define HDvsnprintf         c99_vsnprintf /*varargs*/
-
-/* Non-POSIX functions */
-
-/* Don't use actual pthread_self on Windows because the return
- * type cannot be cast as a ulong like other systems. */
-#define HDpthread_self_ulong() ((unsigned long)GetCurrentThreadId())
-
-#ifndef H5_HAVE_MINGW
-#define HDftruncate(F,L)    _chsize_s(F,L)
-#define HDfseek(F,O,W)      _fseeki64(F,O,W)
-#endif /* H5_HAVE_MINGW */
+#endif
 
 #endif /* H5_HAVE_WIN32_API */
-
