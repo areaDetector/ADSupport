@@ -416,7 +416,11 @@ static int determineFileTypeImpl(CONSTCHAR * filename)
 	}
 	fclose(fd);
 #ifdef WITH_HDF5
+#if H5_VERSION_GE(2,0,0)
+	iRet = H5Fis_accessible((const char *)filename, H5P_DEFAULT);
+#else
 	iRet = H5Fis_hdf5((const char *)filename);
+#endif
 	if (iRet > 0) {
 		return NXACC_CREATE5;
 	}
