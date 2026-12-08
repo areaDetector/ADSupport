@@ -88,6 +88,8 @@ ifeq ($(WITH_HDF5),YES)
     INC += bshuf_h5filter.h
     INC += jpeg_h5filter.h
 
+    INC_WIN32 += H5pubconf_msvc.h
+    INC_WIN32 += H5pubconf_mingw.h
 
     LIB_SRCS += H5.c
     LIB_SRCS += H5checksum.c
