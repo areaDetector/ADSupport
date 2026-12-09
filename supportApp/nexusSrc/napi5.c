@@ -145,7 +145,11 @@ static herr_t readStringAttribute(hid_t attr, char **data)
 			}
 		}
 		if (H5Tis_variable_str(atype)) {
+#if H5_VERSION_GE(2,0,0)
+			H5Treclaim(atype, space, H5P_DEFAULT, strings);
+#else
 			H5Dvlen_reclaim(atype, space, H5P_DEFAULT, strings);
+#endif
 		} else {
 			free(strings[0]);
 		}
@@ -1419,8 +1423,13 @@ herr_t nxgroup_info(hid_t loc_id, const char *name, const H5L_info_t * statbuf,
 		    void *op_data)
 {
 	pinfo self = (pinfo) op_data;
+#if H5_VERSION_GE(2,0,0)
+	H5O_info2_t object_info;
+	H5Oget_info_by_name3(loc_id, name, &object_info, H5O_INFO_BASIC, H5P_DEFAULT);
+#else
 	H5O_info_t object_info;
 	H5Oget_info_by_name(loc_id, name, &object_info, H5P_DEFAULT);
+#endif
 	switch ((object_info).type) {
 	case H5O_TYPE_GROUP:
 		self->iname = strdup(name);
@@ -1446,8 +1455,13 @@ herr_t group_info1(hid_t loc_id, const char *name, const H5L_info_t * statbuf,
 		   void *opdata)
 {
 	int iNX = *((int *)opdata);
+#if H5_VERSION_GE(2,0,0)
+	H5O_info2_t object_info;
+	H5Oget_info_by_name3(loc_id, name, &object_info, H5O_INFO_BASIC, H5P_DEFAULT);
+#else
 	H5O_info_t object_info;
 	H5Oget_info_by_name(loc_id, name, &object_info, H5P_DEFAULT);
+#endif
 	switch ((object_info).type) {
 	case H5O_TYPE_GROUP:
 		iNX++;
@@ -1891,8 +1905,12 @@ NXstatus NX5getdata(NXhandle fid, void *data)
 				}
 			}
 		}
+#if H5_VERSION_GE(2,0,0)
+		H5Treclaim(memtype_id, pFile->iCurrentS, H5P_DEFAULT, vstrdata);
+#else
 		H5Dvlen_reclaim(memtype_id, pFile->iCurrentS, H5P_DEFAULT,
 				vstrdata);
+#endif
 		free(vstrdata);
 		H5Tclose(memtype_id);
 	} else if (tclass == H5T_STRING) {
@@ -1951,7 +1969,11 @@ NXstatus NX5getinfo64(NXhandle fid, int *rank, int64_t dimension[], int *iType)
 			H5Dread(pFile->iCurrentD, memType, H5S_ALL, H5S_ALL, H5P_DEFAULT, &vlData);
 			if(vlData != NULL){
 			  myDim[iRank-1] = strlen(vlData) + 1;
+#if H5_VERSION_GE(2,0,0)
+			  H5Treclaim(memType, pFile->iCurrentS, H5P_DEFAULT, &vlData);
+#else
 			  H5Dvlen_reclaim (memType, pFile->iCurrentS, H5P_DEFAULT, &vlData);
+#endif
 			}
 			H5Tclose(memType);
 		} else {
@@ -2182,7 +2204,11 @@ NXstatus NX5getattrinfo(NXhandle fid, int *iN)
 
 	vid = getAttVID(pFile);
 
+#if H5_VERSION_GE(2,0,0)
+	H5Oget_info3(vid, &oinfo, H5O_INFO_NUM_ATTRS);
+#else
 	H5Oget_info(vid, &oinfo);
+#endif
 	idx = oinfo.num_attrs;
 	if (idx > 0) {
 		if (pFile->iCurrentG > 0 && pFile->iCurrentD == 0) {
@@ -2465,7 +2491,11 @@ NXstatus  NX5getnextattra(NXhandle handle, NXname pName, int *rank, int dim[], i
 	idx = pFile->iAtt5.iCurrentIDX;
 	iRet = 0;
 
+#if H5_VERSION_GE(2,0,0)
+	H5Oget_info3(vid, &oinfo, H5O_INFO_NUM_ATTRS);
+#else
 	H5Oget_info(vid, &oinfo);
+#endif
 	intern_idx = oinfo.num_attrs;
 	if (intern_idx == idx) {
 		killAttVID(pFile, vid);
@@ -2573,8 +2603,12 @@ NXstatus  NX5getattra(NXhandle handle, const char* name, void* data)
 				}
 			}
 		}
+#if H5_VERSION_GE(2,0,0)
+		H5Treclaim(memtype_id, pFile->iCurrentS, H5P_DEFAULT, vstrdata);
+#else
 		H5Dvlen_reclaim(memtype_id, pFile->iCurrentS, H5P_DEFAULT,
 				vstrdata);
+#endif
 		free(vstrdata);
 		H5Tclose(memtype_id);
 	} else if (tclass == H5T_STRING) {
@@ -2634,7 +2668,11 @@ NXstatus  NX5getattrainfo(NXhandle handle, NXname name, int *rank, int dim[], in
 		  H5Aread(pFile->iCurrentA, memtype,&vlStr);
 		  if(vlStr != NULL){
 		    myDim[myrank - 1] = strlen(vlStr) +1;
+#if H5_VERSION_GE(2,0,0)
+		    H5Treclaim(memtype, pFile->iCurrentA, H5P_DEFAULT, &vlStr);
+#else
 		    H5Dvlen_reclaim (memtype, pFile->iCurrentA, H5P_DEFAULT, &vlStr);
+#endif
  		  }
 		  H5Tclose(memtype);
 		} else {

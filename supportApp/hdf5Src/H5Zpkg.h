@@ -1,12 +1,11 @@
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * Copyright by The HDF Group.                                               *
- * Copyright by the Board of Trustees of the University of Illinois.         *
  * All rights reserved.                                                      *
  *                                                                           *
  * This file is part of HDF5.  The full HDF5 copyright notice, including     *
  * terms governing use, modification, and redistribution, is contained in    *
- * the COPYING file, which can be found at the root of the source code       *
- * distribution tree, or in https://support.hdfgroup.org/ftp/HDF5/releases.  *
+ * the LICENSE file, which can be found at the root of the source code       *
+ * distribution tree, or in https://www.hdfgroup.org/licenses.               *
  * If you do not have access to either file, you may request a copy from     *
  * help@hdfgroup.org.                                                        *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
@@ -15,27 +14,33 @@
 #error "Do not include this file outside the H5Z package!"
 #endif
 
-#ifndef _H5Zpkg_H
-#define _H5Zpkg_H
+#ifndef H5Zpkg_H
+#define H5Zpkg_H
 
 /* Include private header file */
-#include "H5Zprivate.h"          /* Filter functions                */
+#include "H5Zprivate.h" /* Filter functions                */
+
+/* The built-in filter class structs are static in each filter's source file,
+ * which registers the filter through one of these functions, so that libhdf5
+ * does not export symbols such as H5Z_DEFLATE that a plugin built from a copy
+ * of the filter source might also define.
+ */
 
 /********************/
 /* Internal filters */
 /********************/
 
 /* Shuffle filter */
-H5_DLLVAR const H5Z_class2_t H5Z_SHUFFLE[1];
+H5_DLL herr_t H5Z__shuffle_register(void);
 
 /* Fletcher32 filter */
-H5_DLLVAR const H5Z_class2_t H5Z_FLETCHER32[1];
+H5_DLL herr_t H5Z__fletcher32_register(void);
 
 /* n-bit filter */
-H5_DLLVAR H5Z_class2_t H5Z_NBIT[1];
+H5_DLL herr_t H5Z__nbit_register(void);
 
 /* Scale/offset filter */
-H5_DLLVAR H5Z_class2_t H5Z_SCALEOFFSET[1];
+H5_DLL herr_t H5Z__scaleoffset_register(void);
 
 /********************/
 /* External filters */
@@ -43,13 +48,35 @@ H5_DLLVAR H5Z_class2_t H5Z_SCALEOFFSET[1];
 
 /* Deflate filter */
 #ifdef H5_HAVE_FILTER_DEFLATE
-H5_DLLVAR const H5Z_class2_t H5Z_DEFLATE[1];
+H5_DLL herr_t H5Z__deflate_register(void);
 #endif /* H5_HAVE_FILTER_DEFLATE */
 
 /* szip filter */
 #ifdef H5_HAVE_FILTER_SZIP
-H5_DLLVAR H5Z_class2_t H5Z_SZIP[1];
+H5_DLL herr_t H5Z__szip_register(void);
 #endif /* H5_HAVE_FILTER_SZIP */
 
-#endif /* _H5Zpkg_H */
+/* blosc 1 filter */
+#ifdef H5_HAVE_FILTER_BLOSC
+#   include "blosc_filter.h"
+#endif
 
+/* bitshuffle filter */
+#ifdef H5_HAVE_FILTER_BSHUF
+#   include "bshuf_h5filter.h"
+#endif
+
+/* lz4 filter */
+#ifdef H5_HAVE_FILTER_LZ4
+#   include "lz4_h5filter.h"
+#endif
+
+/* jpeg filter */
+#ifdef H5_HAVE_FILTER_JPEG
+#   include "jpeg_h5filter.h"
+#endif
+
+/* Package internal routines */
+H5_DLL herr_t H5Z__unregister(H5Z_filter_t filter_id);
+
+#endif /* H5Zpkg_H */

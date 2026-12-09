@@ -11,8 +11,8 @@ ifeq ($(WITH_HDF5),YES)
     LIBRARY_IOC = hdf5_hl
 
     USR_INCLUDES += -I../../hdf5Src
-
     USR_CFLAGS += -D NDEBUG
+    USR_CFLAGS += -std=c11
     ifeq ($(SHARED_LIBRARIES), YES)
       USR_CFLAGS_WIN32 += -D H5_BUILT_AS_DYNAMIC_LIB 
       USR_CFLAGS_WIN32 += -D hdf5_hl_shared_EXPORTS
