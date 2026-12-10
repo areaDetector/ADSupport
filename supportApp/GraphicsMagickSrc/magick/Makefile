@@ -19,7 +19,8 @@ ifeq ($(WITH_GRAPHICSMAGICK),YES)
     USR_INCLUDES += -I$(TOP)/supportApp/GraphicsMagickSrc
     USR_INCLUDES += -I$(TOP)/supportApp/GraphicsMagickSrc/lcms/include
     USR_INCLUDES += -I$(TOP)/supportApp/GraphicsMagickSrc/ttf/include
-    # Overriding INSTALL_INCLUDE below drops the top-level include dir (zlib.h, bzlib.h)
+    # Overriding INSTALL_INCLUDE below drops the top-level include dirs (zlib.h, bzlib.h)
+    USR_INCLUDES += -I$(INSTALL_LOCATION)/include/os/$(OS_CLASS)
     USR_INCLUDES += -I$(INSTALL_LOCATION)/include
     
     ifeq ($(SHARED_LIBRARIES),YES)
