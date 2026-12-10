@@ -6,6 +6,9 @@ on:
       - '**/*.md'
   pull_request:
   workflow_dispatch:
+  # Monthly, to catch breakage from runner image / compiler / SDK updates.
+  schedule:
+    - cron: '0 6 1 * *'
 
 jobs:
   build:
