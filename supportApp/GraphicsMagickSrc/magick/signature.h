@@ -18,7 +18,7 @@ extern "C" {
 /*
   Define declarations.
 */
-#define SignatureSize  64
+#define MagickSignatureSize  64
 
 /*
   Typedef declarations.
@@ -34,7 +34,7 @@ typedef struct _SignatureInfo
     offset;
 
   unsigned char
-    message[SignatureSize];
+    message[MagickSignatureSize];
 } SignatureInfo;
 
 /*
