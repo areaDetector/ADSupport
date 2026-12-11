@@ -1,0 +1,9 @@
+This directory contains the CBFlib code (0.8.0).
+It has been modified to build under the EPICS build system.
+
+The following source files were modified.
+
+global_ad.h
+  PROTOTYPES now defaults to 1 for standard C and C++ compilers, so PROTO_LIST keeps the
+  parameter lists of the MD5 functions. An empty parameter list means (void) in C23
+  (the GCC 15 default), so the calls to MD5Init, MD5Update and MD5Final failed to compile.
