@@ -5,19 +5,22 @@ name = "ADSupport"
 platforms = ["linux-64", "linux-aarch64", "win-64"]
 version = "0.1.0"
 
-# Point the build at this environment's EPICS Base. Note: this overwrites any
+# Point the build at this environment's EPICS Base, and add ADSupport itself so
+# its installed include dirs are on the include path. Note: this overwrites any
 # existing configure/RELEASE.local.
 [tasks.configure]
-cmd = '''perl -e '($b = $ENV{EPICS_BASE}) =~ tr{\\}{/}; print "EPICS_BASE=$b\n"' > configure/RELEASE.local'''
+cmd = '''perl -MCwd -e '($b = $ENV{EPICS_BASE}) =~ tr{\\}{/}; ($t = getcwd) =~ tr{\\}{/}; print "EPICS_BASE=$b\nADSUPPORT=$t\n"' > configure/RELEASE.local'''
 
 # Build every bundled library. Library settings are passed on the make command
 # line so they override configure/CONFIG_SITE*.local. Extra arguments are
 # forwarded to make, e.g. `pixi run build -j8`.
 # The conda epics-base points GNU_DIR/CMPLR_PREFIX at conda's gcc; override them
-# so the system compiler (/usr/bin/gcc) is used. These are ignored by MSVC builds.
+# so the system compiler (/usr/bin/gcc) is used. It also forces -std=gnu17 via
+# POSIX_CFLAGS (not done by upstream Base); clear it so the compiler's default
+# C standard is tested. These are ignored by MSVC builds.
 [tasks.build]
 depends-on = ["configure"]
-cmd = """make -j4 CHECK_RELEASE=NO GNU_DIR=/usr CMPLR_PREFIX= \
+cmd = """make -j4 CHECK_RELEASE=NO GNU_DIR=/usr CMPLR_PREFIX= POSIX_CFLAGS= \
   WITH_BITSHUFFLE=YES BITSHUFFLE_EXTERNAL=NO \
   WITH_BLOSC=YES BLOSC_EXTERNAL=NO \
   WITH_GRAPHICSMAGICK=YES GRAPHICSMAGICK_EXTERNAL=NO \

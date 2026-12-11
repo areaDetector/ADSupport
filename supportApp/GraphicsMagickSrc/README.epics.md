@@ -48,6 +48,10 @@ produced describing what he did.  The following are the important issues and cha
     This higher-level library is dependent on both ‘coders’ and ‘magick’.
   - This means that static.c, static.h and (Un)RegisterStaticModules() are now inappropriately named.
   - This issue should be raised with the GraphicsMagick project team.
+- Renamed the `SignatureSize` macro in `magick/signature.h` (and its uses in `magick/signature.c`) to `MagickSignatureSize`.
+  Windows SDK 10.0.26100 added a `SignatureSize` struct member to `winnt.h`, so the macro broke any file
+  that includes `<windows.h>` after the GraphicsMagick headers (e.g. `Magick++/lib/Thread.h`).
+  Current upstream GraphicsMagick no longer exposes this macro in its public headers.
 
 As time permits this file should be updated to describe exactly what files in the GraphicsMagick distriubtion were changed.
 We should also generate .patch files is done in hdf5Src and nexusSrc,

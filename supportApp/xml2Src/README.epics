@@ -11,6 +11,10 @@ xmlschemas.c
 relaxng.c 
   Declare variable at start of block, required on Visual Studio.
 
+threads.c
+  Declared the parameters of the weak pthread function declarations.
+  An empty parameter list means (void) in C23 (the GCC 15 default), which conflicts with the glibc prototypes.
+
 os/default/libxml/dict.h
   Minor change to build on vxWorks 5.5.
 

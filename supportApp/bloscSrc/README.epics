@@ -1,0 +1,8 @@
+This directory contains the c-blosc code (1.12.0).
+It has been modified to build under the EPICS build system.
+
+The following source files were modified.
+
+blosc/shuffle.c
+  Include <stdbool.h> on C99 and newer compilers instead of "typedef _Bool bool".
+  bool is a keyword in C23 (the GCC 15 default) and cannot be redefined with typedef.
