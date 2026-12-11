@@ -35,6 +35,9 @@ os/[vxWorks, Linux]/config.h
 os/WIN32
   This file was generated using CMake on a Windows 7 64-bit system with Visual Studio 2015.  
   It was then manually edited to also support 32-bit and Visual Studio 2010.
+  It was later edited to include <sys/stat.h> before "#define fstat _fstat64". Otherwise the
+  inline fstat() in the UCRT header is renamed to _fstat64 and compiled into posixio.obj, which
+  conflicts with _fstat64 in libucrt.lib when linking with the static CRT (LNK2005).
   
 os/Darwin
   This file was generated on OS X (10.11.6) by running:

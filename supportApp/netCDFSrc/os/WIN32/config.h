@@ -40,14 +40,17 @@ are set when opening a binary file on Windows. */
    #define read _read
    #define lseek _lseeki64
 
-   #define fstat _fstat64
-
    #define off_t __int64
    #define _off_t __int64
 
    #ifndef _OFF_T_DEFINED
    #define _OFF_T_DEFINED
    #endif
+
+   /* Include sys/stat.h before renaming fstat, otherwise the UCRT's inline
+      fstat() gets compiled as a duplicate _fstat64 (LNK2005 with static CRT). */
+   #include <sys/stat.h>
+   #define fstat _fstat64
 
    #ifdef _WIN32
     #ifndef strcasecmp
